@@ -127,7 +127,7 @@ jobs:
         id: normalize
         uses: cdqag/action-normalize-version@v1
         with:
-          version: ${{ needs.build-and-test.outputs.new-major-version }}
+          version: ${{ needs.build-and-test.outputs.new-version }}
 
       - name: Create Changelog
         id: changelog
