@@ -42,7 +42,7 @@ dependency_track_api_client/
   models.py                   # pydantic models and enums
   commons.py
   __test__/                   # tests (excluded from the built package)
-    factories.py              # builders of raw API payloads, BASE_URL
+    factories.py              # builders of raw API payloads, BASE_API_URL
     conftest.py               # `client` fixture
 ```
 

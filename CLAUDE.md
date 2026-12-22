@@ -49,7 +49,7 @@ dependency_track_api_client/
 - **HTTP library is `httpx`** (sync). Never `requests`.
 - **Authentication is an `httpx.Auth` subclass** in `auth.py`. The client never handles
   credentials itself; it passes `auth=` to `httpx.Client`.
-- **Constructor**: `(base_url, api_key, timeout=30.0)`. `base_url` includes the `/api` prefix.
+- **Constructor**: `(base_api_url, api_key, timeout=30.0)`. `base_api_url` includes the `/api` prefix.
   Validate that the API key is non-empty and raise `DependencyTrackConfigurationError`.
 - **Context manager** (`__enter__`/`__exit__`) plus `close()`.
 - **Private transport helpers**: `_request` is the single place that maps HTTP status to
@@ -71,10 +71,10 @@ dependency_track_api_client/
 ## Testing style
 
 - `pytest` with `respx` (`respx_mock` fixture) to mock HTTP; no network, no real credentials.
-- `factories.py` holds payload builders, `BASE_URL` and `url()`; `conftest.py` holds fixtures.
+- `factories.py` holds payload builders, `BASE_API_URL` and `url()`; `conftest.py` holds fixtures.
 - `pytest` runs with `--import-mode=importlib`, so use relative imports of sibling helpers.
 - Group tests per concern (`TestConstructor`, `TestRequestErrors`, ...) and cover: missing
-  credentials, context-manager closing, custom `base_url`, error mapping, pagination.
+  credentials, context-manager closing, custom `base_api_url`, error mapping, pagination.
 - Every new or changed method needs a test.
 
 ## Gotchas

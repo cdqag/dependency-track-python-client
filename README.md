@@ -27,7 +27,7 @@ Ensure that the key has required permissions for operations you call (e.g. `VIEW
 ```python
 from dependency_track_api_client import AnalysisState, DependencyTrackApiClient, Project
 
-with DependencyTrackApiClient(base_url="https://dtrack.example.org/api", api_key="odt_...") as dt:
+with DependencyTrackApiClient(base_api_url="https://dtrack.example.org/api", api_key="odt_...") as dt:
     # Projects
     project = dt.lookup_project("my-app", "1.0.0")
     projects = dt.get_projects(name="my-")                      # follows pagination
@@ -46,7 +46,7 @@ with DependencyTrackApiClient(base_url="https://dtrack.example.org/api", api_key
     metrics = dt.get_project_metrics(project.uuid)
 ```
 
-Constructor arguments: `api_key`, and optionally `base_url` and `timeout` (seconds, default `30.0`).
+Constructor arguments: `api_key`, and optionally `base_api_url` and `timeout` (seconds, default `30.0`).
 
 ### Covered API areas
 

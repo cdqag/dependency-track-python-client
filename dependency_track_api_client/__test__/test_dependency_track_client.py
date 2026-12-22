@@ -28,7 +28,7 @@ from dependency_track_api_client.exceptions import (
 
 from .factories import (
     API_KEY,
-    BASE_URL,
+    BASE_API_URL,
     COMPONENT_UUID,
     PROJECT_UUID,
     TOKEN,
@@ -46,10 +46,10 @@ from .factories import (
 class TestConstructor:
     def test_raises_when_api_key_missing(self):
         with pytest.raises(DependencyTrackConfigurationError):
-            DependencyTrackApiClient(base_url=BASE_URL, api_key="")
+            DependencyTrackApiClient(base_api_url=BASE_API_URL, api_key="")
 
     def test_context_manager_closes_underlying_http_client(self):
-        with DependencyTrackApiClient(base_url=BASE_URL, api_key=API_KEY) as dt_client:
+        with DependencyTrackApiClient(base_api_url=BASE_API_URL, api_key=API_KEY) as dt_client:
             assert not dt_client._client.is_closed
 
         assert dt_client._client.is_closed
@@ -62,12 +62,12 @@ class TestConstructor:
         assert route.calls.last.request.headers["X-Api-Key"] == API_KEY
 
     @pytest.mark.respx(assert_all_mocked=True)
-    def test_requests_are_sent_to_custom_base_url(self, respx_mock):
+    def test_requests_are_sent_to_custom_base_api_url(self, respx_mock):
         route = respx_mock.get("https://dt.example/api/version").mock(
             return_value=httpx.Response(200, json={"version": "5.2.3"})
         )
 
-        with DependencyTrackApiClient(base_url="https://dt.example/api/", api_key=API_KEY) as dt_client:
+        with DependencyTrackApiClient(base_api_url="https://dt.example/api/", api_key=API_KEY) as dt_client:
             assert dt_client.get_version().version == "5.2.3"
 
         assert route.called

@@ -70,18 +70,18 @@ def _date_path(value: date | str) -> str:
 class DependencyTrackApiClient:
     def __init__(
         self,
-        base_url: str,
+        base_api_url: str,
         api_key: str,
         timeout: float = 30.0,
     ):
         self.timeout = timeout
-        _base_url = base_url.rstrip("/")
+        _base_api_url = base_api_url.rstrip("/")
 
         if not api_key:
             raise DependencyTrackConfigurationError("Dependency-Track API key is missing.")
 
         auth = DependencyTrackAuth(api_key)
-        self._client = httpx.Client(base_url=_base_url, auth=auth, timeout=timeout)
+        self._client = httpx.Client(base_url=_base_api_url, auth=auth, timeout=timeout)
 
     def __enter__(self):
         return self

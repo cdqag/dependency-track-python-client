@@ -1,6 +1,6 @@
 """Helpers for building raw Dependency-Track API payloads used across client tests."""
 
-BASE_URL = "http://localhost:12345/api"
+BASE_API_URL = "http://localhost:12345/api"
 API_KEY = "odt_test_key"
 PROJECT_UUID = "11111111-1111-1111-1111-111111111111"
 COMPONENT_UUID = "22222222-2222-2222-2222-222222222222"
@@ -9,7 +9,7 @@ TOKEN = "44444444-4444-4444-4444-444444444444"
 
 
 def url(path):
-    return f"{BASE_URL}{path}"
+    return f"{BASE_API_URL}{path}"
 
 
 def make_project(name="my-app", version="1.0.0", uuid=PROJECT_UUID, **extra):
