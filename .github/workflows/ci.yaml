@@ -1,0 +1,151 @@
+name: 🛠️ CI
+
+on:
+  push:
+    branches: [master]
+
+  pull_request:
+    branches: [master]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-slim
+
+    permissions:
+      contents: write
+      checks: write
+
+    env:
+      TEST_RESULTS_PATH: ./test-results.xml
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Get Next Version
+        id: semver
+        uses: cdqag/action-semver@v2
+        with:
+          github-token: ${{ github.token }}
+          pre-release-version-glue: '+'
+
+      - name: Setup UV
+        uses: astral-sh/setup-uv@v7
+        with:
+          activate-environment: true
+
+      - name: Install dependencies
+        run: uv sync --active --locked
+
+      - name: Lint
+        run: ruff check
+
+      - name: Test
+        run: pytest --cov --junit-xml=${TEST_RESULTS_PATH} --tb=short
+
+      - if: ${{ (success() || failure()) }}
+        name: Add test results to checks
+        uses: dorny/test-reporter@v3
+        with:
+          name: "PyTest Results"
+          reporter: java-junit
+          path: ${{ env.TEST_RESULTS_PATH }}
+        continue-on-error: true
+
+      - name: Bump project version
+        env:
+          NEW_VERSION: ${{ steps.semver.outputs.new-version }}
+        run: |
+          uvx --from=toml-cli toml set --toml-path=./pyproject.toml project.version "${NEW_VERSION}"
+          uv lock --no-upgrade
+
+      - name: Build
+        run: uv build --no-sources
+
+      - if: ${{ github.event_name == 'push' && github.ref_name == 'master' }}
+        name: git config
+        uses: snow-actions/git-config-user@v1.0.0
+        with:
+          name: &authorName 'github-actions[bot]'
+          email: &authorEmail 'github-actions[bot]@users.noreply.github.com'
+
+      - if: ${{ github.event_name == 'push' && github.ref_name == 'master' }}
+        name: Commit and Push updated files
+        uses: EndBug/add-and-commit@v10
+        with:
+          add: '["pyproject.toml","uv.lock"]'
+          author_name: *authorName
+          author_email: *authorEmail
+          message: 'other: Bump project version to ${{ steps.semver.outputs.new-version }}'
+
+      - if: ${{ github.event_name == 'push' && github.ref_name == 'master' }}
+        name: Store the distribution packages
+        uses: actions/upload-artifact@v7
+        with:
+          name: &artifactName dist
+          path: &artifactPath dist/
+
+      - name: Export current sha
+        id: export-sha
+        shell: sh
+        run: echo "value=$(git rev-parse HEAD)" >> $GITHUB_OUTPUT
+
+    outputs:
+      new-version: ${{ steps.semver.outputs.new-version }}
+      new-major-version: ${{ steps.semver.outputs.new-major-version }}
+      latest-release-tag: ${{ steps.semver.outputs.latest-release-tag }}
+      sha: ${{ steps.export-sha.outputs.value }}
+
+  release:
+    if: ${{ github.event_name == 'push' && github.ref_name == 'master' }}
+    needs: [build-and-test]
+
+    runs-on: ubuntu-slim
+
+    environment:
+      name: pypi
+
+    permissions:
+      contents: write
+      id-token: write
+
+    steps:
+      - name: Download all the dists
+        uses: actions/download-artifact@v8
+        with:
+          name: *artifactName
+          path: *artifactPath
+
+      - name: Publish package distributions to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+
+      - name: Normalize version
+        id: normalize
+        uses: cdqag/action-normalize-version@v1
+        with:
+          version: ${{ needs.build-and-test.outputs.new-major-version }}
+
+      - name: Create Changelog
+        id: changelog
+        uses: requarks/changelog-action@v1
+        with:
+          token: ${{ github.token }}
+          fromTag: ${{ github.ref_name }}
+          toTag: ${{ needs.build-and-test.outputs.latest-release-tag }}
+          writeToFile: false
+          excludeTypes: build,docs,style
+          excludeScopes: deploy,version
+          includeInvalidCommits: true
+        continue-on-error: true
+
+      - name: Release
+        id: release
+        uses: ncipollo/release-action@v1
+        with:
+          token: ${{ github.token }}
+          tag: ${{ steps.normalize.outputs.semver }}
+          body: ${{ steps.changelog.outputs.changes }}

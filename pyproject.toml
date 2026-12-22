@@ -15,6 +15,7 @@ dev = [
     "pytest>=9.1.1",
     "pytest-cov>=7.1.0",
     "respx>=0.23.1",
+    "ruff>=0.17.8",
 ]
 
 [build-system]
@@ -29,3 +30,7 @@ source-exclude = ["__test__"]
 addopts = [
     "--import-mode=importlib",
 ]
+
+[tool.ruff.lint]
+extend-select = ["B"]
+ignore = ["F401", "N999"]

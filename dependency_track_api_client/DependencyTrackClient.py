@@ -1,24 +1,51 @@
 import json
 import logging
 import time
+from collections.abc import Sequence
 from datetime import date
-from typing import Any, Optional, Sequence
+from typing import Any
 
 import httpx
 
 from .auth import DependencyTrackAuth
 from .commons import REQ_PAGE_SIZE
-from .exceptions import \
-    DependencyTrackAuthenticationError, DependencyTrackConfigurationError, \
-    DependencyTrackConflictError, DependencyTrackError, DependencyTrackNotFoundError, \
-    DependencyTrackPermissionError, DependencyTrackRateLimitError, DependencyTrackTimeoutError
-from .models import \
-    AffectedProject, Analysis, AnalysisJustification, AnalysisResponse, AnalysisState, \
-    BomFormat, BomTokenStatus, BomUploadResponse, BomVariant, Component, ComponentProperty, \
-    ConciseProject, DependencyMetrics, Finding, PolicyViolation, PortfolioMetrics, Project, \
-    ProjectMetrics, ProjectProperty, ServerInfo, TagListItem, ViolationAnalysis, \
-    ViolationAnalysisState, Vulnerability, VulnerabilityMetrics
-
+from .exceptions import (
+    DependencyTrackAuthenticationError,
+    DependencyTrackConfigurationError,
+    DependencyTrackConflictError,
+    DependencyTrackError,
+    DependencyTrackNotFoundError,
+    DependencyTrackPermissionError,
+    DependencyTrackRateLimitError,
+    DependencyTrackTimeoutError,
+)
+from .models import (
+    AffectedProject,
+    Analysis,
+    AnalysisJustification,
+    AnalysisResponse,
+    AnalysisState,
+    BomFormat,
+    BomTokenStatus,
+    BomUploadResponse,
+    BomVariant,
+    Component,
+    ComponentProperty,
+    ConciseProject,
+    DependencyMetrics,
+    Finding,
+    PolicyViolation,
+    PortfolioMetrics,
+    Project,
+    ProjectMetrics,
+    ProjectProperty,
+    ServerInfo,
+    TagListItem,
+    ViolationAnalysis,
+    ViolationAnalysisState,
+    Vulnerability,
+    VulnerabilityMetrics,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -76,10 +103,10 @@ class DependencyTrackClient:
         self,
         method: str,
         endpoint: str,
-        params: Optional[dict] = None,
-        payload: Optional[Any] = None,
-        data: Optional[dict] = None,
-        files: Optional[dict] = None,
+        params: dict | None = None,
+        payload: Any | None = None,
+        data: dict | None = None,
+        files: dict | None = None,
     ) -> httpx.Response:
         logger.debug("Dependency-Track API: %s %s", method, endpoint)
 
@@ -132,19 +159,19 @@ class DependencyTrackClient:
     """
     Perform a GET request
     """
-    def _get(self, endpoint: str, params: Optional[dict] = None) -> Any:
+    def _get(self, endpoint: str, params: dict | None = None) -> Any:
         return self._json(self._request("GET", endpoint, params=params))
 
     """
     Perform a POST request (in Dependency-Track: update an existing resource)
     """
-    def _post(self, endpoint: str, payload: Optional[Any] = None, params: Optional[dict] = None) -> Any:
+    def _post(self, endpoint: str, payload: Any | None = None, params: dict | None = None) -> Any:
         return self._json(self._request("POST", endpoint, params=params, payload=payload))
 
     """
     Perform a PUT request (in Dependency-Track: create a new resource)
     """
-    def _put(self, endpoint: str, payload: Optional[Any] = None, params: Optional[dict] = None) -> Any:
+    def _put(self, endpoint: str, payload: Any | None = None, params: dict | None = None) -> Any:
         return self._json(self._request("PUT", endpoint, params=params, payload=payload))
 
     """
@@ -156,14 +183,14 @@ class DependencyTrackClient:
     """
     Perform a DELETE request
     """
-    def _delete(self, endpoint: str, payload: Optional[Any] = None) -> Any:
+    def _delete(self, endpoint: str, payload: Any | None = None) -> Any:
         return self._json(self._request("DELETE", endpoint, payload=payload))
 
     """
     Fetch all pages of a collection endpoint. Stops on the first short page, so it does not
     depend on `X-Total-Count` (which can be only a lower bound).
     """
-    def _paginate(self, endpoint: str, params: Optional[dict] = None) -> list[dict]:
+    def _paginate(self, endpoint: str, params: dict | None = None) -> list[dict]:
         items: list[dict] = []
         page = 1
 
@@ -194,7 +221,7 @@ class DependencyTrackClient:
     """
     def get_projects(
         self,
-        name: Optional[str] = None,
+        name: str | None = None,
         exclude_inactive: bool = False,
         only_root: bool = False,
     ) -> list[Project]:
@@ -210,12 +237,12 @@ class DependencyTrackClient:
     """
     def get_projects_concise(
         self,
-        name: Optional[str] = None,
-        version: Optional[str] = None,
-        classifier: Optional[str] = None,
-        tag: Optional[str] = None,
-        team: Optional[str] = None,
-        active: Optional[bool] = None,
+        name: str | None = None,
+        version: str | None = None,
+        classifier: str | None = None,
+        tag: str | None = None,
+        team: str | None = None,
+        active: bool | None = None,
         only_root: bool = False,
         include_metrics: bool = False,
     ) -> list[ConciseProject]:
@@ -259,7 +286,7 @@ class DependencyTrackClient:
     Get a project by name and version. Without version, the project without version is returned.
     Raises DependencyTrackNotFoundError when there is no such project.
     """
-    def lookup_project(self, name: str, version: Optional[str] = None) -> Project:
+    def lookup_project(self, name: str, version: str | None = None) -> Project:
         return Project.model_validate(self._get("/v1/project/lookup", params={
             "name": name,
             "version": version,
@@ -407,15 +434,15 @@ class DependencyTrackClient:
     def upload_bom(
         self,
         bom: bytes | str | dict,
-        project_uuid: Optional[str] = None,
-        project_name: Optional[str] = None,
-        project_version: Optional[str] = None,
+        project_uuid: str | None = None,
+        project_name: str | None = None,
+        project_version: str | None = None,
         auto_create: bool = False,
         is_latest: bool = False,
-        project_tags: Optional[Sequence[str]] = None,
-        parent_uuid: Optional[str] = None,
-        parent_name: Optional[str] = None,
-        parent_version: Optional[str] = None,
+        project_tags: Sequence[str] | None = None,
+        parent_uuid: str | None = None,
+        parent_name: str | None = None,
+        parent_version: str | None = None,
     ) -> BomUploadResponse:
         if not project_uuid and not (project_name and project_version):
             raise ValueError("Either project_uuid or project_name and project_version is required.")
@@ -493,8 +520,8 @@ class DependencyTrackClient:
         self,
         project_uuid: str,
         suppressed: bool = False,
-        source: Optional[str] = None,
-        search_text: Optional[str] = None,
+        source: str | None = None,
+        search_text: str | None = None,
     ) -> list[Finding]:
         items = self._paginate(f"/v1/finding/project/{project_uuid}", params={
             "suppressed": _bool(suppressed),
@@ -510,9 +537,9 @@ class DependencyTrackClient:
         self,
         show_inactive: bool = False,
         show_suppressed: bool = False,
-        severity: Optional[str] = None,
-        analysis_status: Optional[str] = None,
-        is_kev: Optional[bool] = None,
+        severity: str | None = None,
+        analysis_status: str | None = None,
+        is_kev: bool | None = None,
     ) -> list[Finding]:
         items = self._paginate("/v1/finding", params={
             "showInactive": _bool(show_inactive),
@@ -540,7 +567,7 @@ class DependencyTrackClient:
     """
     Get the analysis (audit trail) of a vulnerability on a component.
     """
-    def get_analysis(self, component_uuid: str, vulnerability_uuid: str, project_uuid: Optional[str] = None) -> Analysis:
+    def get_analysis(self, component_uuid: str, vulnerability_uuid: str, project_uuid: str | None = None) -> Analysis:
         return Analysis.model_validate(self._get("/v1/analysis", params={
             "project": project_uuid,
             "component": component_uuid,
@@ -555,12 +582,12 @@ class DependencyTrackClient:
         component_uuid: str,
         vulnerability_uuid: str,
         state: AnalysisState,
-        project_uuid: Optional[str] = None,
-        justification: Optional[AnalysisJustification] = None,
-        response: Optional[AnalysisResponse] = None,
-        details: Optional[str] = None,
-        comment: Optional[str] = None,
-        suppressed: Optional[bool] = None,
+        project_uuid: str | None = None,
+        justification: AnalysisJustification | None = None,
+        response: AnalysisResponse | None = None,
+        details: str | None = None,
+        comment: str | None = None,
+        suppressed: bool | None = None,
     ) -> Analysis:
         payload = {
             "project": project_uuid,
@@ -586,8 +613,8 @@ class DependencyTrackClient:
         self,
         suppressed: bool = False,
         show_inactive: bool = False,
-        violation_state: Optional[str] = None,
-        risk_type: Optional[str] = None,
+        violation_state: str | None = None,
+        risk_type: str | None = None,
     ) -> list[PolicyViolation]:
         items = self._paginate("/v1/violation", params={
             "suppressed": _bool(suppressed),
@@ -632,8 +659,8 @@ class DependencyTrackClient:
         component_uuid: str,
         violation_uuid: str,
         state: ViolationAnalysisState,
-        comment: Optional[str] = None,
-        suppressed: Optional[bool] = None,
+        comment: str | None = None,
+        suppressed: bool | None = None,
     ) -> ViolationAnalysis:
         payload = {
             "component": component_uuid,

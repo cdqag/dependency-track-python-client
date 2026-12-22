@@ -1,7 +1,8 @@
 import pytest
 
-from .factories import API_KEY, BASE_URL
 from dependency_track_api_client.DependencyTrackClient import DependencyTrackClient
+
+from .factories import API_KEY, BASE_URL
 
 
 @pytest.fixture
