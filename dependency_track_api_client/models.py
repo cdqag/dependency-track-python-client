@@ -1,5 +1,5 @@
 from enum import StrEnum
-from typing import Any, Optional
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic.alias_generators import to_camel
@@ -119,9 +119,9 @@ class Tag(DependencyTrackModel):
 
 
 class Comment(DependencyTrackModel):
-    comment: Optional[str] = None
-    commenter: Optional[str] = None
-    timestamp: Optional[int] = None
+    comment: str | None = None
+    commenter: str | None = None
+    timestamp: int | None = None
 
 
 class ProjectMetrics(DependencyTrackModel):
@@ -145,8 +145,8 @@ class ProjectMetrics(DependencyTrackModel):
     policy_violations_audited: int = 0
     policy_violations_unaudited: int = 0
     inherited_risk_score: float = 0.0
-    first_occurrence: Optional[int] = None
-    last_occurrence: Optional[int] = None
+    first_occurrence: int | None = None
+    last_occurrence: int | None = None
 
 
 class DependencyMetrics(DependencyTrackModel):
@@ -170,8 +170,8 @@ class DependencyMetrics(DependencyTrackModel):
     policy_violations_audited: int = 0
     policy_violations_unaudited: int = 0
     inherited_risk_score: float = 0.0
-    first_occurrence: Optional[int] = None
-    last_occurrence: Optional[int] = None
+    first_occurrence: int | None = None
+    last_occurrence: int | None = None
 
 
 class PortfolioMetrics(ProjectMetrics):
@@ -180,10 +180,10 @@ class PortfolioMetrics(ProjectMetrics):
 
 
 class VulnerabilityMetrics(DependencyTrackModel):
-    year: Optional[int] = None
-    month: Optional[int] = None
+    year: int | None = None
+    month: int | None = None
     count: int = 0
-    measured_at: Optional[int] = None
+    measured_at: int | None = None
 
 
 class Project(DependencyTrackModel):
@@ -193,104 +193,104 @@ class Project(DependencyTrackModel):
     """
 
     name: str
-    uuid: Optional[str] = None
-    version: Optional[str] = None
-    group: Optional[str] = None
-    description: Optional[str] = None
-    classifier: Optional[Classifier] = None
-    active: Optional[bool] = None
-    is_latest: Optional[bool] = None
-    has_children: Optional[bool] = None
-    purl: Optional[str] = None
-    cpe: Optional[str] = None
-    swid_tag_id: Optional[str] = None
+    uuid: str | None = None
+    version: str | None = None
+    group: str | None = None
+    description: str | None = None
+    classifier: Classifier | None = None
+    active: bool | None = None
+    is_latest: bool | None = None
+    has_children: bool | None = None
+    purl: str | None = None
+    cpe: str | None = None
+    swid_tag_id: str | None = None
     tags: list[Tag] = Field(default_factory=list)
-    parent: Optional[dict[str, Any]] = None
-    metrics: Optional[ProjectMetrics] = None
-    last_bom_import: Optional[int] = None
-    last_bom_import_format: Optional[str] = None
-    last_inherited_risk_score: Optional[float] = None
-    inactive_since: Optional[int] = None
+    parent: dict[str, Any] | None = None
+    metrics: ProjectMetrics | None = None
+    last_bom_import: int | None = None
+    last_bom_import_format: str | None = None
+    last_inherited_risk_score: float | None = None
+    inactive_since: int | None = None
 
 
 class ConciseProject(DependencyTrackModel):
     name: str
     uuid: str
-    version: Optional[str] = None
-    group: Optional[str] = None
-    classifier: Optional[Classifier] = None
+    version: str | None = None
+    group: str | None = None
+    classifier: Classifier | None = None
     active: bool = True
-    is_latest: Optional[bool] = None
+    is_latest: bool | None = None
     has_children: bool = False
     tags: list[Tag] = Field(default_factory=list)
     teams: list[dict[str, Any]] = Field(default_factory=list)
-    metrics: Optional[dict[str, Any]] = None
-    last_bom_import: Optional[int] = None
-    last_risk_score: Optional[float] = None
+    metrics: dict[str, Any] | None = None
+    last_bom_import: int | None = None
+    last_risk_score: float | None = None
 
 
 class ProjectProperty(DependencyTrackModel):
     group_name: str
     property_name: str
     property_type: PropertyType = PropertyType.STRING
-    property_value: Optional[str] = None
-    description: Optional[str] = None
+    property_value: str | None = None
+    description: str | None = None
 
 
 class Component(DependencyTrackModel):
     name: str
-    uuid: Optional[str] = None
-    version: Optional[str] = None
-    group: Optional[str] = None
-    classifier: Optional[Classifier] = None
-    purl: Optional[str] = None
-    cpe: Optional[str] = None
-    description: Optional[str] = None
-    license: Optional[str] = None
-    license_expression: Optional[str] = None
-    is_internal: Optional[bool] = None
-    sha1: Optional[str] = None
-    sha256: Optional[str] = None
-    md5: Optional[str] = None
-    project: Optional[dict[str, Any]] = None
-    metrics: Optional[DependencyMetrics] = None
-    last_inherited_risk_score: Optional[float] = None
+    uuid: str | None = None
+    version: str | None = None
+    group: str | None = None
+    classifier: Classifier | None = None
+    purl: str | None = None
+    cpe: str | None = None
+    description: str | None = None
+    license: str | None = None
+    license_expression: str | None = None
+    is_internal: bool | None = None
+    sha1: str | None = None
+    sha256: str | None = None
+    md5: str | None = None
+    project: dict[str, Any] | None = None
+    metrics: DependencyMetrics | None = None
+    last_inherited_risk_score: float | None = None
 
 
 class ComponentProperty(DependencyTrackModel):
     property_name: str
     property_type: PropertyType = PropertyType.STRING
-    uuid: Optional[str] = None
-    group_name: Optional[str] = None
-    property_value: Optional[str] = None
-    description: Optional[str] = None
+    uuid: str | None = None
+    group_name: str | None = None
+    property_value: str | None = None
+    description: str | None = None
 
 
 class Vulnerability(DependencyTrackModel):
     uuid: str
     vuln_id: str
     source: str
-    friendly_vuln_id: Optional[str] = None
-    title: Optional[str] = None
-    description: Optional[str] = None
-    severity: Optional[Severity] = None
-    cvss_v2_base_score: Optional[float] = None
-    cvss_v3_base_score: Optional[float] = None
-    cvss_v4_score: Optional[float] = None
-    epss_score: Optional[float] = None
-    epss_percentile: Optional[float] = None
-    is_kev: Optional[bool] = None
+    friendly_vuln_id: str | None = None
+    title: str | None = None
+    description: str | None = None
+    severity: Severity | None = None
+    cvss_v2_base_score: float | None = None
+    cvss_v3_base_score: float | None = None
+    cvss_v4_score: float | None = None
+    epss_score: float | None = None
+    epss_percentile: float | None = None
+    is_kev: bool | None = None
     cwes: list[dict[str, Any]] = Field(default_factory=list)
     aliases: list[dict[str, Any]] = Field(default_factory=list)
-    published: Optional[str] = None
-    updated: Optional[str] = None
+    published: str | None = None
+    updated: str | None = None
 
 
 class AffectedProject(DependencyTrackModel):
     uuid: str
     name: str
-    version: Optional[str] = None
-    active: Optional[bool] = None
+    version: str | None = None
+    active: bool | None = None
     affected_component_uuids: list[str] = Field(default_factory=list)
 
 
@@ -304,7 +304,7 @@ class Finding(DependencyTrackModel):
     vulnerability: dict[str, Any] = Field(default_factory=dict)
     analysis: dict[str, Any] = Field(default_factory=dict)
     attribution: dict[str, Any] = Field(default_factory=dict)
-    matrix: Optional[str] = None
+    matrix: str | None = None
 
 
 class Analysis(DependencyTrackModel):
@@ -312,21 +312,21 @@ class Analysis(DependencyTrackModel):
 
     analysis_state: AnalysisState = AnalysisState.NOT_SET
     is_suppressed: bool = False
-    analysis_justification: Optional[AnalysisJustification] = None
-    analysis_response: Optional[AnalysisResponse] = None
-    analysis_details: Optional[str] = None
+    analysis_justification: AnalysisJustification | None = None
+    analysis_response: AnalysisResponse | None = None
+    analysis_details: str | None = None
     analysis_comments: list[Comment] = Field(default_factory=list)
 
 
 class PolicyViolation(DependencyTrackModel):
     uuid: str
-    type: Optional[ViolationType] = None
-    text: Optional[str] = None
-    timestamp: Optional[int] = None
-    component: Optional[dict[str, Any]] = None
-    project: Optional[dict[str, Any]] = None
-    policy_condition: Optional[dict[str, Any]] = None
-    analysis: Optional[dict[str, Any]] = None
+    type: ViolationType | None = None
+    text: str | None = None
+    timestamp: int | None = None
+    component: dict[str, Any] | None = None
+    project: dict[str, Any] | None = None
+    policy_condition: dict[str, Any] | None = None
+    analysis: dict[str, Any] | None = None
 
 
 class ViolationAnalysis(DependencyTrackModel):
@@ -344,7 +344,7 @@ class BomUploadResponse(DependencyTrackModel):
 
 class BomTokenStatus(DependencyTrackModel):
     processing: bool
-    status: Optional[BomProcessingStatus] = None
+    status: BomProcessingStatus | None = None
 
 
 class TagListItem(DependencyTrackModel):
@@ -357,8 +357,8 @@ class TagListItem(DependencyTrackModel):
 
 
 class ServerInfo(DependencyTrackModel):
-    version: Optional[str] = None
-    application: Optional[str] = None
-    uuid: Optional[str] = None
-    timestamp: Optional[str] = None
-    framework: Optional[dict[str, Any]] = None
+    version: str | None = None
+    application: str | None = None
+    uuid: str | None = None
+    timestamp: str | None = None
+    framework: dict[str, Any] | None = None

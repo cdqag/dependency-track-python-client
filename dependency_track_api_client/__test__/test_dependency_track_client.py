@@ -4,21 +4,6 @@ from datetime import date
 import httpx
 import pytest
 
-from .factories import (
-    API_KEY,
-    BASE_URL,
-    COMPONENT_UUID,
-    PROJECT_UUID,
-    TOKEN,
-    VULN_UUID,
-    make_component,
-    make_finding,
-    make_project,
-    make_project_metrics,
-    make_projects,
-    make_vulnerability,
-    url,
-)
 from dependency_track_api_client import (
     AnalysisState,
     BomFormat,
@@ -39,6 +24,22 @@ from dependency_track_api_client.exceptions import (
     DependencyTrackPermissionError,
     DependencyTrackRateLimitError,
     DependencyTrackTimeoutError,
+)
+
+from .factories import (
+    API_KEY,
+    BASE_URL,
+    COMPONENT_UUID,
+    PROJECT_UUID,
+    TOKEN,
+    VULN_UUID,
+    make_component,
+    make_finding,
+    make_project,
+    make_project_metrics,
+    make_projects,
+    make_vulnerability,
+    url,
 )
 
 

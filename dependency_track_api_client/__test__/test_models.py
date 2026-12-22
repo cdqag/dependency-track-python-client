@@ -1,5 +1,11 @@
+from dependency_track_api_client.models import (
+    Classifier,
+    PortfolioMetrics,
+    Project,
+    ProjectMetrics,
+)
+
 from .factories import PROJECT_UUID, make_project, make_project_metrics
-from dependency_track_api_client.models import Classifier, PortfolioMetrics, Project, ProjectMetrics
 
 
 class TestProject:

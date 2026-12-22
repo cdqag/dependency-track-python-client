@@ -1,0 +1,72 @@
+name: 🛠️ CI
+
+on:
+  push:
+    branches: [master]
+
+  pull_request:
+    branches: [master]
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    concurrency:
+      group: ${{ github.workflow }}-${{ github.ref }}
+      cancel-in-progress: true
+
+    env:
+      TEST_RESULTS_PATH: ./test-results.xml
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Get Next Version
+        id: semver
+        uses: cdqag/action-semver@v2
+        with:
+          github-token: ${{ github.token }}
+          pre-release-version-glue: '+'
+
+      - name: Setup UV
+        uses: astral-sh/setup-uv@v7
+        with:
+          activate-environment: true
+
+      - name: Install dependencies
+        run: uv sync --active --locked
+
+      - name: Lint
+        run: ruff check
+
+      - name: Test
+        run: pytest --cov --junit-xml=${TEST_RESULTS_PATH} --tb=short
+
+      - if: ${{ (success() || failure()) }}
+        name: Add test results to checks
+        uses: dorny/test-reporter@v3
+        with:
+          name: "PyTest Results"
+          reporter: java-junit
+          path: ${{ env.TEST_RESULTS_PATH }}
+        continue-on-error: true
+
+      - name: Bump project version
+        env:
+          NEW_VERSION: ${{ steps.semver.outputs.new-version }}
+        run: |
+          uvx --from=toml-cli toml set --toml-path=./pyproject.toml project.version "${NEW_VERSION}"
+          uv lock --no-upgrade
+
+      - name: Build
+        run: uv build --no-sources
+
+      # - name: Publish
+
+      - if: ${{ github.ref_name != 'master' }}
+        name: Restore uv project files
+        shell: bash
+        run: git restore pyproject.toml uv.lock
+
+      # - name: Release

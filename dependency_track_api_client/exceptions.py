@@ -1,4 +1,3 @@
-from typing import Optional
 
 
 class DependencyTrackError(Exception):
@@ -7,8 +6,8 @@ class DependencyTrackError(Exception):
     def __init__(
         self,
         message: str,
-        status_code: Optional[int] = None,
-        response: Optional[dict] = None,
+        status_code: int | None = None,
+        response: dict | None = None,
     ):
         super().__init__(message)
         self.status_code = status_code
@@ -25,34 +24,28 @@ class DependencyTrackConfigurationError(DependencyTrackError):
 class DependencyTrackAuthenticationError(DependencyTrackError):
     """Authentication error (missing or invalid API key, HTTP 401)."""
 
-    pass
 
 
 class DependencyTrackPermissionError(DependencyTrackError):
     """Missing permission or no access to the project (HTTP 403)."""
 
-    pass
 
 
 class DependencyTrackNotFoundError(DependencyTrackError):
     """Requested resource does not exist (HTTP 404)."""
 
-    pass
 
 
 class DependencyTrackConflictError(DependencyTrackError):
     """Resource already exists or conflicts with existing state (HTTP 409)."""
 
-    pass
 
 
 class DependencyTrackRateLimitError(DependencyTrackError):
     """Rate limit exceeded (HTTP 429)."""
 
-    pass
 
 
 class DependencyTrackTimeoutError(DependencyTrackError):
     """Server aborted a slow request (HTTP 504) or a wait for a BOM token timed out."""
 
-    pass
