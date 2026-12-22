@@ -19,7 +19,7 @@ from .factories import (
     make_vulnerability,
     url,
 )
-from dependency_track_client import (
+from dependency_track_api_client import (
     AnalysisState,
     BomFormat,
     BomVariant,
@@ -29,8 +29,8 @@ from dependency_track_client import (
     ProjectProperty,
     ViolationAnalysisState,
 )
-from dependency_track_client.commons import REQ_PAGE_SIZE
-from dependency_track_client.exceptions import (
+from dependency_track_api_client.commons import REQ_PAGE_SIZE
+from dependency_track_api_client.exceptions import (
     DependencyTrackAuthenticationError,
     DependencyTrackConfigurationError,
     DependencyTrackConflictError,

@@ -1,5 +1,5 @@
 [project]
-name = "dependency-track-client"
+name = "dependency-track-api-client"
 version = "0.1.0"
 description = "Unofficial Dependency-Track REST API Client"
 readme = "README.md"

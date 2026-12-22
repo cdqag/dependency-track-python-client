@@ -1,6 +1,6 @@
 import pytest
 
-from dependency_track_client.exceptions import (
+from dependency_track_api_client.exceptions import (
     DependencyTrackAuthenticationError,
     DependencyTrackConfigurationError,
     DependencyTrackConflictError,

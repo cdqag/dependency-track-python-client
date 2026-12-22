@@ -24,8 +24,8 @@ uv sync
 ```console
 uv run pytest                                          # all tests
 uv run pytest -k wait_for_token                        # tests matching a name
-uv run pytest dependency_track_client/__test__/test_models.py   # one file
-uv run pytest --cov=dependency_track_client            # with coverage
+uv run pytest dependency_track_api_client/__test__/test_models.py   # one file
+uv run pytest --cov=dependency_track_api_client            # with coverage
 ```
 
 Tests must be fully offline: HTTP is mocked with [`respx`](https://lundberg.github.io/respx/)
@@ -34,7 +34,7 @@ and no real server or credentials are needed.
 ## Project layout
 
 ```
-dependency_track_client/
+dependency_track_api_client/
   __init__.py                 # public exports
   DependencyTrackClient.py    # the client
   auth.py                     # X-Api-Key authentication (httpx.Auth)

@@ -1,4 +1,4 @@
-# dependency-track-client
+# dependency-track-api-client
 
 [![License](https://img.shields.io/github/license/cdqag/dependency-track-python-client)](LICENSE)
 [![Python](https://img.shields.io/badge/python-3.12%2B-blue?logo=python&logoColor=white)](https://www.python.org/)
@@ -12,7 +12,7 @@ Unofficial [Dependency-Track](https://dependencytrack.org/) REST API Client for 
 ## Install
 
 ```console
-uv add dependency-track-client
+uv add dependency-track-api-client
 ```
 
 ## Authentication
@@ -25,7 +25,7 @@ Ensure that the key has required permissions for operations you call (e.g. `VIEW
 ## Usage
 
 ```python
-from dependency_track_client import AnalysisState, DependencyTrackClient, Project
+from dependency_track_api_client import AnalysisState, DependencyTrackClient, Project
 
 with DependencyTrackClient(base_url="https://dtrack.example.org/api", api_key="odt_...") as dt:
     # Projects

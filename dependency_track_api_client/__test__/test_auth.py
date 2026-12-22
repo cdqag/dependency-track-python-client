@@ -1,6 +1,6 @@
 import httpx
 
-from dependency_track_client.auth import DependencyTrackAuth
+from dependency_track_api_client.auth import DependencyTrackAuth
 
 URL = "https://dt.example/api/anything"
 
