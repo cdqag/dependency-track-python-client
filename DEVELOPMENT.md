@@ -36,7 +36,7 @@ and no real server or credentials are needed.
 ```
 dependency_track_api_client/
   __init__.py                 # public exports
-  DependencyTrackClient.py    # the client
+  DependencyTrackApiClient.py    # the client
   auth.py                     # X-Api-Key authentication (httpx.Auth)
   exceptions.py
   models.py                   # pydantic models and enums

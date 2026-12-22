@@ -67,7 +67,7 @@ def _date_path(value: date | str) -> str:
     return value.strftime("%Y%m%d") if isinstance(value, date) else value
 
 
-class DependencyTrackClient:
+class DependencyTrackApiClient:
     def __init__(
         self,
         base_url: str,

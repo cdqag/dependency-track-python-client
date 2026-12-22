@@ -25,9 +25,9 @@ Ensure that the key has required permissions for operations you call (e.g. `VIEW
 ## Usage
 
 ```python
-from dependency_track_api_client import AnalysisState, DependencyTrackClient, Project
+from dependency_track_api_client import AnalysisState, DependencyTrackApiClient, Project
 
-with DependencyTrackClient(base_url="https://dtrack.example.org/api", api_key="odt_...") as dt:
+with DependencyTrackApiClient(base_url="https://dtrack.example.org/api", api_key="odt_...") as dt:
     # Projects
     project = dt.lookup_project("my-app", "1.0.0")
     projects = dt.get_projects(name="my-")                      # follows pagination

@@ -36,7 +36,7 @@ Tests must be fully offline. Requires Python >= 3.12 (development uses the versi
 ```
 dependency_track_api_client/
   __init__.py                # public exports (client + models users need)
-  DependencyTrackClient.py   # the client class
+  DependencyTrackApiClient.py   # the client class
   auth.py                    # DependencyTrackAuth(httpx.Auth), X-Api-Key header
   exceptions.py
   models.py                  # pydantic models and enums

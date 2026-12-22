@@ -33,4 +33,4 @@ addopts = [
 
 [tool.ruff.lint]
 extend-select = ["B"]
-ignore = ["F401", "N999"]
+ignore = ["F401"]

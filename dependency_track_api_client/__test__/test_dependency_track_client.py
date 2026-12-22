@@ -9,7 +9,7 @@ from dependency_track_api_client import (
     BomFormat,
     BomVariant,
     Component,
-    DependencyTrackClient,
+    DependencyTrackApiClient,
     Project,
     ProjectProperty,
     ViolationAnalysisState,
@@ -46,10 +46,10 @@ from .factories import (
 class TestConstructor:
     def test_raises_when_api_key_missing(self):
         with pytest.raises(DependencyTrackConfigurationError):
-            DependencyTrackClient(base_url=BASE_URL, api_key="")
+            DependencyTrackApiClient(base_url=BASE_URL, api_key="")
 
     def test_context_manager_closes_underlying_http_client(self):
-        with DependencyTrackClient(base_url=BASE_URL, api_key=API_KEY) as dt_client:
+        with DependencyTrackApiClient(base_url=BASE_URL, api_key=API_KEY) as dt_client:
             assert not dt_client._client.is_closed
 
         assert dt_client._client.is_closed
@@ -67,7 +67,7 @@ class TestConstructor:
             return_value=httpx.Response(200, json={"version": "5.2.3"})
         )
 
-        with DependencyTrackClient(base_url="https://dt.example/api/", api_key=API_KEY) as dt_client:
+        with DependencyTrackApiClient(base_url="https://dt.example/api/", api_key=API_KEY) as dt_client:
             assert dt_client.get_version().version == "5.2.3"
 
         assert route.called

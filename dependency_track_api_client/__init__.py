@@ -1,4 +1,4 @@
-from .DependencyTrackClient import DependencyTrackClient
+from .dependency_track_api_client import DependencyTrackApiClient
 from .models import (
     AffectedProject,
     Analysis,
